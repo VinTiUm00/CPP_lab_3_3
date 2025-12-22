@@ -19,22 +19,24 @@ jobs:
           submodules: true
 
       - name: Configure CMake
-        run: cmake -B build . -DPATCH_VERSION="${{ env.Version_Project }}"
+        run: cmake -B build -S . -DPATCH_VERSION=${{ github.run_number }}
 
       - name: Building
-        run: cmake --build build
+        run: cmake --build build --config Release
 
       - name: Run Program
         run: ./build/lab_3
 
       - name: Make pkg
-        run: cmake --build build --target package
+        run: |
+          cd build
+          deb ../containers-${{ github.run_number }}-Linux.deb lab_3 || deb ../containers-${{ github.run_number }}-Linux.deb Release/lab_3
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: linux-package
-          path: build/lab_3-${{ env.Version_Project }}-Linux.deb
+          path: containers-${{ github.run_number }}-Linux.deb
 
   build-windows:
     runs-on: windows-latest
@@ -46,20 +48,19 @@ jobs:
 
       - name: Configure with CMake
         run: |
-          cmake -B build . -DPATCH_VERSION="${{ env.Version_Project }}"
+          cmake -B build . -DPATCH_VERSION="${{ github.run_number }}"
 
       - name: Build project
         run: cmake --build build --config Release
 
       - name: Create zip
-        run: |
-          Compress-Archive -Path ./build/Release/lab_3.exe -DestinationPath containers-${{ env.Version_Project }}.zip
+        run: Compress-Archive -Path build\Release\lab_3.exe -DestinationPath containers-${{ github.run_number }}-Windows.zip
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-package
-          path: ./containers-${{ env.Version_Project }}.zip
+          path: containers-${{ github.run_number }}-Windows.zip
 
   create-release:
     runs-on: ubuntu-latest
@@ -93,8 +94,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./lab_3-${{ env.Version_Project }}-Linux.deb
-          asset_name: lab_3-${{ env.Version_Project }}-Linux.deb
+          asset_path: ./lab_3-${{ github.run_number }}-Linux.deb
+          asset_name: lab_3-${{ github.run_number }}-Linux.deb
           asset_content_type: application/vnd.debian.binary-package
 
       - name: Upload Windows Release Asset
@@ -103,6 +104,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./containers-${{ env.Version_Project }}.zip
-          asset_name: containers-${{ env.Version_Project }}.zip
+          asset_path: ./containers-${{ github.run_number }}.zip
+          asset_name: containers-${{ github.run_number }}.zip
           asset_content_type: application/x-msdownload
