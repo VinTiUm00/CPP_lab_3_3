@@ -28,9 +28,7 @@ jobs:
         run: ./build/lab_3
 
       - name: Make pkg
-        run: |
-          cd build
-          deb ../containers-${{ github.run_number }}-Linux.deb lab_3 || deb ../containers-${{ github.run_number }}-Linux.deb Release/lab_3
+        run: cmake --build build --target package
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
