@@ -53,13 +53,13 @@ jobs:
         run: cmake --build build --config Release
 
       - name: Create zip
-        run: Compress-Archive -Path build\Release\lab_3.exe,build\Release\version.h -DestinationPath "build\ucontainer_${{ github.run_number }}_Windows.zip"
-
+        run: Compress-Archive -Path build\Release\lab_3.exe -DestinationPath "build\lab_3-0.0.${{ github.run_number }}-Windows.zip"
+        
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-package
-          path: build/ucontainer_${{ github.run_number }}_Windows.zip
+          path: build/lab_3-0.0.${{ github.run_number }}-Windows.zip
 
   create-release:
     runs-on: ubuntu-latest
@@ -79,10 +79,10 @@ jobs:
       - name: Create Release and Upload Assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "${{ github.run_number }}"
-          name: Release "${{ github.run_number }}"
+          tag_name: ${{ github.run_number }}
+          name: Release ${{ github.run_number }}
           draft: false
           prerelease: false
           files: |
             ./lab_3-*.deb
-            ./ucontainer_${{ github.run_number }}_Windows.zip
+            ./lab_3-0.0.${{ github.run_number }}-Windows.zip
