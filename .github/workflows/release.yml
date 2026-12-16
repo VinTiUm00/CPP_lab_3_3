@@ -29,11 +29,14 @@ jobs:
       - name: Building
         run: cmake --build build --config Release
 
+      - name: Create deb package
+        run: cpack --config build/CPackConfig.cmake -B build
+
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: linux-package
-          path: lab_3-${{ github.run_number }}-Linux.deb
+          path: build/lab_3-*.deb
 
   build-windows:
     runs-on: windows-latest
@@ -44,8 +47,7 @@ jobs:
           submodules: true
 
       - name: Configure with CMake
-        run: |
-          cmake -B build . -DPATCH_VERSION="${{ github.run_number }}"
+        run: cmake -B build . -DPATCH_VERSION="${{ github.run_number }}"
 
       - name: Build project
         run: cmake --build build --config Release
@@ -74,33 +76,13 @@ jobs:
         with:
           name: windows-package
 
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create Release and Upload Assets
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: "${{ github.run_number }}"
-          release_name: Release "${{ github.run_number }}"
+          name: Release "${{ github.run_number }}"
           draft: false
           prerelease: false
-
-      - name: Upload Linux Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./lab_3-${{ github.run_number }}-Linux.deb
-          asset_name: lab_3-${{ github.run_number }}-Linux.deb
-          asset_content_type: application/vnd.debian.binary-package
-
-      - name: Upload Windows Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./ucontainer-${{ github.run_number }}-Windows.zip
-          asset_name: ucontainer-${{ github.run_number }}-Windows.zip
-          asset_content_type: application/x-msdownload
+          files: |
+            ./lab_3-*.deb
+            ./ucontainer_${{ github.run_number }}_Windows.zip
