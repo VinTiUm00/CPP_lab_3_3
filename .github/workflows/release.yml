@@ -29,25 +29,11 @@ jobs:
       - name: Building
         run: cmake --build build --config Release
 
-      - name: Check Linux build success
-        shell: bash
-        run: |
-          if [ -f "build/lab_3" ] && [ -x "build/lab_3" ]; then
-            echo "Linux build successful"
-          else
-            echo "Warning: Lab_3 executable not found or not executable in build/"
-          fi
-
-      - name: Print Linux package status
-        shell: bash
-        run: |
-          ls -lh *.deb 2>/dev/null || echo "No .deb file found yet"
-
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: linux-package
-          path: ${PROJECT_NAME}-${{ github.run_number }}-Linux.deb
+          path: lab_3-${{ github.run_number }}-Linux.deb
 
   build-windows:
     runs-on: windows-latest
@@ -64,23 +50,8 @@ jobs:
       - name: Build project
         run: cmake --build build --config Release
 
-      - name: Check Windows build success
-        shell: pwsh
-        run: |
-          if (Test-Path "build\Release\lab_3.exe") {
-            Write-Host "Windows build successful"
-          } else {
-            throw "Windows build failed - lab_3.exe not found"
-          }
-
       - name: Create zip
         run: Compress-Archive -Path build\Release\lab_3.exe,build\Release\version.h -DestinationPath "build\ucontainer_${{ github.run_number }}_Windows.zip"
-
-      - name: Verify artifact created
-        shell: pwsh
-        run: |
-          Write-Host "Artifact contents:"
-          Get-ChildItem "build\ucontainer_${{ github.run_number }}_Windows.zip" | ForEach-Object { $_.FullName }
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
@@ -103,11 +74,6 @@ jobs:
         with:
           name: windows-package
 
-      - name: List downloaded artifacts
-        run: |
-          echo "Downloaded artifacts:"
-          ls -lh *.deb *.zip 2>/dev/null || echo "No artifacts found"
-
       - name: Create Release
         id: create_release
         uses: actions/create-release@v1
@@ -125,7 +91,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./${PROJECT_NAME}-${{ github.run_number }}-Linux.deb
+          asset_path: ./lab_3-${{ github.run_number }}-Linux.deb
           asset_name: lab_3-${{ github.run_number }}-Linux.deb
           asset_content_type: application/vnd.debian.binary-package
 
