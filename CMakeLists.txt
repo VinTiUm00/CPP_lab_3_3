@@ -79,13 +79,13 @@ endif()
 
 # Имя файла для Linux - создаёт в корневой директории
 if(UNIX OR APPLE)
-    set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-Linux.deb")
+    set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-Linux")
     set(CPACK_GENERATOR "DEB")
 endif()
 
 # Имя файла для Windows - создаёт .zip в корневой директории
 if(WIN32)
-    set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-Windows.zip")
+    set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-Windows")
     set(CPACK_GENERATOR "ZIP")
 endif()
 
